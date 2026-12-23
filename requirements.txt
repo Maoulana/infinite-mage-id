@@ -1,0 +1,4 @@
+# Core translation & EPUB generation uses Python standard library only!
+# Optional: Pillow for auto-generating crisp PNG/JPEG covers for Kindle.
+pillow>=10.0.0
+certifi>=2024.0.0

@@ -1,0 +1,17 @@
+# Environment & secrets
+.env
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Source novel repo (sudah di-clone terpisah)
+source/
+
+# Output sementara
+*.tmp
+.DS_Store
+Thumbs.db

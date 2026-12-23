@@ -1,0 +1,365 @@
+{
+  "novel": "Infinite Mage",
+  "author": "Kim Chi-woo (김치우)",
+  "total_chapters": 1277,
+  "total_volumes": 51,
+  "volumes": [
+    {
+      "volume": 1,
+      "title": "Infinite Mage — Volume 01",
+      "start_chapter": 1,
+      "end_chapter": 25,
+      "chapter_count": 25
+    },
+    {
+      "volume": 2,
+      "title": "Infinite Mage — Volume 02",
+      "start_chapter": 26,
+      "end_chapter": 48,
+      "chapter_count": 23
+    },
+    {
+      "volume": 3,
+      "title": "Infinite Mage — Volume 03",
+      "start_chapter": 49,
+      "end_chapter": 71,
+      "chapter_count": 23
+    },
+    {
+      "volume": 4,
+      "title": "Infinite Mage — Volume 04",
+      "start_chapter": 72,
+      "end_chapter": 91,
+      "chapter_count": 20
+    },
+    {
+      "volume": 5,
+      "title": "Infinite Mage — Volume 05",
+      "start_chapter": 92,
+      "end_chapter": 115,
+      "chapter_count": 24
+    },
+    {
+      "volume": 6,
+      "title": "Infinite Mage — Volume 06",
+      "start_chapter": 116,
+      "end_chapter": 142,
+      "chapter_count": 27
+    },
+    {
+      "volume": 7,
+      "title": "Infinite Mage — Volume 07",
+      "start_chapter": 143,
+      "end_chapter": 168,
+      "chapter_count": 26
+    },
+    {
+      "volume": 8,
+      "title": "Infinite Mage — Volume 08",
+      "start_chapter": 169,
+      "end_chapter": 195,
+      "chapter_count": 27
+    },
+    {
+      "volume": 9,
+      "title": "Infinite Mage — Volume 09",
+      "start_chapter": 196,
+      "end_chapter": 220,
+      "chapter_count": 25
+    },
+    {
+      "volume": 10,
+      "title": "Infinite Mage — Volume 10",
+      "start_chapter": 221,
+      "end_chapter": 247,
+      "chapter_count": 27
+    },
+    {
+      "volume": 11,
+      "title": "Infinite Mage — Volume 11",
+      "start_chapter": 248,
+      "end_chapter": 271,
+      "chapter_count": 24
+    },
+    {
+      "volume": 12,
+      "title": "Infinite Mage — Volume 12",
+      "start_chapter": 272,
+      "end_chapter": 296,
+      "chapter_count": 25
+    },
+    {
+      "volume": 13,
+      "title": "Infinite Mage — Volume 13",
+      "start_chapter": 297,
+      "end_chapter": 322,
+      "chapter_count": 26
+    },
+    {
+      "volume": 14,
+      "title": "Infinite Mage — Volume 14",
+      "start_chapter": 323,
+      "end_chapter": 348,
+      "chapter_count": 26
+    },
+    {
+      "volume": 15,
+      "title": "Infinite Mage — Volume 15",
+      "start_chapter": 349,
+      "end_chapter": 371,
+      "chapter_count": 23
+    },
+    {
+      "volume": 16,
+      "title": "Infinite Mage — Volume 16",
+      "start_chapter": 372,
+      "end_chapter": 396,
+      "chapter_count": 25
+    },
+    {
+      "volume": 17,
+      "title": "Infinite Mage — Volume 17",
+      "start_chapter": 397,
+      "end_chapter": 421,
+      "chapter_count": 25
+    },
+    {
+      "volume": 18,
+      "title": "Infinite Mage — Volume 18",
+      "start_chapter": 422,
+      "end_chapter": 445,
+      "chapter_count": 24
+    },
+    {
+      "volume": 19,
+      "title": "Infinite Mage — Volume 19",
+      "start_chapter": 446,
+      "end_chapter": 470,
+      "chapter_count": 25
+    },
+    {
+      "volume": 20,
+      "title": "Infinite Mage — Volume 20",
+      "start_chapter": 471,
+      "end_chapter": 497,
+      "chapter_count": 27
+    },
+    {
+      "volume": 21,
+      "title": "Infinite Mage — Volume 21",
+      "start_chapter": 498,
+      "end_chapter": 521,
+      "chapter_count": 24
+    },
+    {
+      "volume": 22,
+      "title": "Infinite Mage — Volume 22",
+      "start_chapter": 522,
+      "end_chapter": 547,
+      "chapter_count": 26
+    },
+    {
+      "volume": 23,
+      "title": "Infinite Mage — Volume 23",
+      "start_chapter": 548,
+      "end_chapter": 573,
+      "chapter_count": 26
+    },
+    {
+      "volume": 24,
+      "title": "Infinite Mage — Volume 24",
+      "start_chapter": 574,
+      "end_chapter": 598,
+      "chapter_count": 25
+    },
+    {
+      "volume": 25,
+      "title": "Infinite Mage — Volume 25",
+      "start_chapter": 599,
+      "end_chapter": 623,
+      "chapter_count": 25
+    },
+    {
+      "volume": 26,
+      "title": "Infinite Mage — Volume 26",
+      "start_chapter": 624,
+      "end_chapter": 647,
+      "chapter_count": 24
+    },
+    {
+      "volume": 27,
+      "title": "Infinite Mage — Volume 27",
+      "start_chapter": 648,
+      "end_chapter": 672,
+      "chapter_count": 25
+    },
+    {
+      "volume": 28,
+      "title": "Infinite Mage — Volume 28",
+      "start_chapter": 673,
+      "end_chapter": 698,
+      "chapter_count": 26
+    },
+    {
+      "volume": 29,
+      "title": "Infinite Mage — Volume 29",
+      "start_chapter": 699,
+      "end_chapter": 723,
+      "chapter_count": 25
+    },
+    {
+      "volume": 30,
+      "title": "Infinite Mage — Volume 30",
+      "start_chapter": 724,
+      "end_chapter": 749,
+      "chapter_count": 26
+    },
+    {
+      "volume": 31,
+      "title": "Infinite Mage — Volume 31",
+      "start_chapter": 750,
+      "end_chapter": 774,
+      "chapter_count": 25
+    },
+    {
+      "volume": 32,
+      "title": "Infinite Mage — Volume 32",
+      "start_chapter": 775,
+      "end_chapter": 799,
+      "chapter_count": 25
+    },
+    {
+      "volume": 33,
+      "title": "Infinite Mage — Volume 33",
+      "start_chapter": 800,
+      "end_chapter": 824,
+      "chapter_count": 25
+    },
+    {
+      "volume": 34,
+      "title": "Infinite Mage — Volume 34",
+      "start_chapter": 825,
+      "end_chapter": 848,
+      "chapter_count": 24
+    },
+    {
+      "volume": 35,
+      "title": "Infinite Mage — Volume 35",
+      "start_chapter": 849,
+      "end_chapter": 873,
+      "chapter_count": 25
+    },
+    {
+      "volume": 36,
+      "title": "Infinite Mage — Volume 36",
+      "start_chapter": 874,
+      "end_chapter": 898,
+      "chapter_count": 25
+    },
+    {
+      "volume": 37,
+      "title": "Infinite Mage — Volume 37",
+      "start_chapter": 899,
+      "end_chapter": 923,
+      "chapter_count": 25
+    },
+    {
+      "volume": 38,
+      "title": "Infinite Mage — Volume 38",
+      "start_chapter": 924,
+      "end_chapter": 948,
+      "chapter_count": 25
+    },
+    {
+      "volume": 39,
+      "title": "Infinite Mage — Volume 39",
+      "start_chapter": 949,
+      "end_chapter": 973,
+      "chapter_count": 25
+    },
+    {
+      "volume": 40,
+      "title": "Infinite Mage — Volume 40",
+      "start_chapter": 974,
+      "end_chapter": 998,
+      "chapter_count": 25
+    },
+    {
+      "volume": 41,
+      "title": "Infinite Mage — Volume 41",
+      "start_chapter": 999,
+      "end_chapter": 1023,
+      "chapter_count": 25
+    },
+    {
+      "volume": 42,
+      "title": "Infinite Mage — Volume 42",
+      "start_chapter": 1024,
+      "end_chapter": 1048,
+      "chapter_count": 25
+    },
+    {
+      "volume": 43,
+      "title": "Infinite Mage — Volume 43",
+      "start_chapter": 1049,
+      "end_chapter": 1073,
+      "chapter_count": 25
+    },
+    {
+      "volume": 44,
+      "title": "Infinite Mage — Volume 44",
+      "start_chapter": 1074,
+      "end_chapter": 1098,
+      "chapter_count": 25
+    },
+    {
+      "volume": 45,
+      "title": "Infinite Mage — Volume 45",
+      "start_chapter": 1099,
+      "end_chapter": 1123,
+      "chapter_count": 25
+    },
+    {
+      "volume": 46,
+      "title": "Infinite Mage — Volume 46",
+      "start_chapter": 1124,
+      "end_chapter": 1148,
+      "chapter_count": 25
+    },
+    {
+      "volume": 47,
+      "title": "Infinite Mage — Volume 47",
+      "start_chapter": 1149,
+      "end_chapter": 1173,
+      "chapter_count": 25
+    },
+    {
+      "volume": 48,
+      "title": "Infinite Mage — Volume 48",
+      "start_chapter": 1174,
+      "end_chapter": 1198,
+      "chapter_count": 25
+    },
+    {
+      "volume": 49,
+      "title": "Infinite Mage — Volume 49",
+      "start_chapter": 1199,
+      "end_chapter": 1223,
+      "chapter_count": 25
+    },
+    {
+      "volume": 50,
+      "title": "Infinite Mage — Volume 50",
+      "start_chapter": 1224,
+      "end_chapter": 1248,
+      "chapter_count": 25
+    },
+    {
+      "volume": 51,
+      "title": "Infinite Mage — Volume 51",
+      "start_chapter": 1249,
+      "end_chapter": 1277,
+      "chapter_count": 29
+    }
+  ]
+}
