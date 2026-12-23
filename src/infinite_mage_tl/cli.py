@@ -9,8 +9,12 @@ import time
 from pathlib import Path
 
 from .catalog import NovelCatalog
-from .config import CHAPTERS_OUT_DIR, EPUB_OUT_DIR, Settings
-from .epub_builder import build_kindle_epub, default_volume_epub_path
+from .config import CHAPTERS_OUT_DIR, COVERS_DIR, EPUB_OUT_DIR, SEASONS_OUT_DIR, Settings
+from .epub_builder import (
+    build_kindle_epub,
+    build_kindle_omnibus_epub,
+    default_volume_epub_path,
+)
 from .glossary import Glossary
 from .providers import ProviderError
 from .translator import (
@@ -379,6 +383,75 @@ def cmd_epub(args: argparse.Namespace) -> int:
     return 0
 
 
+DEFAULT_SEASONS = [
+    (1, 1, 10, "Sekolah Sihir Alpheas"),
+    (2, 11, 20, "Ujian & Rahasia Cahaya"),
+    (3, 21, 30, "Pulau Galliant & Penyihir Agung"),
+    (4, 31, 40, "Alam Surga & Para Transenden"),
+    (5, 41, 51, "Cakrawala Tak Terbatas"),
+]
+
+
+def cmd_seasons(args: argparse.Namespace) -> int:
+    settings = Settings.from_env(source_override=args.source)
+    catalog = NovelCatalog(settings.source_mode)
+    out_dir = Path(args.output_dir) if args.output_dir else SEASONS_OUT_DIR
+
+    selected = set(range(1, 6))
+    if args.season:
+        from .catalog import parse_number_spec
+
+        selected = set(parse_number_spec(args.season))
+
+    built = 0
+    for snum, v_start, v_end, arc_name in DEFAULT_SEASONS:
+        if snum not in selected:
+            continue
+        vol_groups = []
+        missing_chs = []
+        for vnum in range(v_start, v_end + 1):
+            vol = catalog.get_volume(vnum)
+            chs = []
+            for cnum in range(vol.start_chapter, vol.end_chapter + 1):
+                item = load_translated_chapter(cnum)
+                if item is not None:
+                    chs.append(item)
+                else:
+                    missing_chs.append(cnum)
+            if chs:
+                vol_groups.append((vnum, chs))
+
+        if not vol_groups:
+            print(f"Season {snum:02d}: belum ada bab yang diterjemahkan.")
+            continue
+        if missing_chs and not args.allow_partial:
+            print(f"Season {snum:02d}: kurang {len(missing_chs)} bab. Gunakan --allow-partial jika ingin tetap dibuat.")
+            continue
+
+        cover_candidate = COVERS_DIR / f"season_{snum:02d}.jpg"
+        cover_path = cover_candidate if cover_candidate.exists() else None
+        out_path = out_dir / f"Infinite_Mage_Season_{snum:02d}_Vol_{v_start:02d}-{v_end:02d}_ID.epub"
+        book_title = f"Infinite Mage — Season {snum:02d}: {arc_name}"
+        subtitle = f"Season {snum:02d} • {arc_name} (Volume {v_start:02d}–{v_end:02d})"
+
+        build_kindle_omnibus_epub(
+            volume_groups=vol_groups,
+            output_path=out_path,
+            book_title=book_title,
+            subtitle=subtitle,
+            cover_path=cover_path,
+        )
+        total_chs = sum(len(chs) for _, chs in vol_groups)
+        size_mb = out_path.stat().st_size / (1024 * 1024)
+        cov_note = "custom cover" if cover_path else "auto cover"
+        print(
+            f"Season {snum:02d} EPUB dibuat: {out_path} "
+            f"({size_mb:.2f} MB, {len(vol_groups)} vol / {total_chs} bab, {cov_note})"
+        )
+        built += 1
+    return 0 if built > 0 else 1
+
+
 def cmd_check(args: argparse.Namespace) -> int:
     settings = Settings.from_env(source_override=args.source)
     catalog = NovelCatalog(settings.source_mode)
@@ -461,6 +534,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_epub.add_argument("--source", choices=["korean", "faqwiki", "english_mtl"], default=None)
     p_epub.add_argument("--allow-partial", action="store_true", help="Tetap buat EPUB meski belum semua bab diterjemahkan")
     p_epub.set_defaults(func=cmd_epub)
+
+    p_seas = sub.add_parser("seasons", help="Bangun 5 EPUB Omnibus (Season 1–5, 10 volume per buku) siap Kindle")
+    p_seas.add_argument("--season", help="Nomor/rentang season, mis. 1 atau 1-5 (default: semua 1–5)")
+    p_seas.add_argument("--output-dir", help="Folder output kustom (default: translated/epub_seasons)")
+    p_seas.add_argument("--source", choices=["korean", "faqwiki", "english_mtl"], default=None)
+    p_seas.add_argument("--allow-partial", action="store_true", help="Tetap buat EPUB meski ada bab yang belum diterjemahkan")
+    p_seas.set_defaults(func=cmd_seasons)
 
     p_chk = sub.add_parser("check", help="Audit konsistensi glosarium pada bab hasil terjemahan")
     p_chk.add_argument("--volume", help="Nomor/rentang volume")

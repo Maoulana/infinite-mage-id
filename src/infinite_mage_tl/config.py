@@ -12,6 +12,8 @@ CONFIG_DIR = ROOT_DIR / "config"
 TRANSLATED_DIR = ROOT_DIR / "translated"
 CHAPTERS_OUT_DIR = TRANSLATED_DIR / "chapters"
 EPUB_OUT_DIR = TRANSLATED_DIR / "epub"
+SEASONS_OUT_DIR = TRANSLATED_DIR / "epub_seasons"
+COVERS_DIR = ROOT_DIR / "assets" / "covers"
 GLOSSARY_PATH = CONFIG_DIR / "glossary.json"
 VOLUMES_PATH = CONFIG_DIR / "volumes.json"
 

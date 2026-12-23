@@ -6,7 +6,14 @@ Project terjemahan otomatis berbantuan AI (LLM + Glosarium Konsistensi) untuk no
 
 ## Status Terjemahan
 
-- **Lengkap 100%**: Seluruh **1.277 bab (Volume 01 – Volume 51)** sudah selesai diterjemahkan ke Bahasa Indonesia (`translated/chapters/`) dan dibungkus menjadi **51 file EPUB siap Kindle** (`translated/epub/Infinite_Mage_Vol_01_ID.epub` s.d. `Infinite_Mage_Vol_51_ID.epub`).
+- **Lengkap 100%**: Seluruh **1.277 bab (Volume 01 – Volume 51)** sudah selesai diterjemahkan ke Bahasa Indonesia (`translated/chapters/`).
+- **Edisi Per Volume (51 buku)**: `translated/epub/Infinite_Mage_Vol_01_ID.epub` s.d. `Infinite_Mage_Vol_51_ID.epub`.
+- **Edisi Omnibus 5 Season (direkomendasikan agar rak Kindle tetap bersih)** dengan sampul ilustrasi khusus 1600×2560 dan Daftar Isi 2-level (*Volume → Bab*):
+  - `translated/epub_seasons/Infinite_Mage_Season_01_Vol_01-10_ID.epub` — *Sekolah Sihir Alpheas* (Vol 01–10 / Bab 1–247)
+  - `translated/epub_seasons/Infinite_Mage_Season_02_Vol_11-20_ID.epub` — *Ujian & Rahasia Cahaya* (Vol 11–20 / Bab 248–497)
+  - `translated/epub_seasons/Infinite_Mage_Season_03_Vol_21-30_ID.epub` — *Pulau Galliant & Penyihir Agung* (Vol 21–30 / Bab 498–749)
+  - `translated/epub_seasons/Infinite_Mage_Season_04_Vol_31-40_ID.epub` — *Alam Surga & Para Transenden* (Vol 31–40 / Bab 750–998)
+  - `translated/epub_seasons/Infinite_Mage_Season_05_Vol_41-51_ID.epub` — *Cakrawala Tak Terbatas* (Vol 41–51 / Bab 999–1277)
 
 ---
 
