@@ -139,19 +139,28 @@ class OpenAICompatibleProvider(BaseProvider):
         payload: dict[str, Any] = {
             "model": self.settings.model,
             "temperature": self.settings.temperature,
+            "max_tokens": self.settings.max_tokens,
             "messages": [
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
             ],
         }
+        if self.settings.reasoning_effort:
+            payload["reasoning_effort"] = self.settings.reasoning_effort
         data = _http_post_json(url, headers=headers, payload=payload, max_retries=self.settings.max_retries)
         choices = data.get("choices") or []
         if not choices:
             raise ProviderError(f"Respons API kosong: {json.dumps(data)[:400]}")
-        text = (choices[0].get("message", {}).get("content") or "").strip()
-        if not text:
-            raise ProviderError("Model mengembalikan teks kosong.")
+        choice = choices[0]
+        text = (choice.get("message", {}).get("content") or "").strip()
         usage = data.get("usage", {})
+        if not text:
+            finish = choice.get("finish_reason", "unknown")
+            r_tok = usage.get("completion_tokens_details", {}).get("reasoning_tokens", 0)
+            raise ProviderError(
+                f"Model mengembalikan teks kosong (finish_reason={finish}, reasoning_tokens={r_tok}). "
+                "Coba set TRANSLATOR_REASONING_EFFORT=none atau perbesar TRANSLATOR_MAX_TOKENS di .env."
+            )
         return LLMResponse(
             text=text,
             input_tokens=int(usage.get("prompt_tokens", 0)),

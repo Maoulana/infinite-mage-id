@@ -4,6 +4,12 @@ Project terjemahan otomatis berbantuan AI (LLM + Glosarium Konsistensi) untuk no
 
 ---
 
+## Status Terjemahan
+
+- **Lengkap 100%**: Seluruh **1.277 bab (Volume 01 – Volume 51)** sudah selesai diterjemahkan ke Bahasa Indonesia (`translated/chapters/`) dan dibungkus menjadi **51 file EPUB siap Kindle** (`translated/epub/Infinite_Mage_Vol_01_ID.epub` s.d. `Infinite_Mage_Vol_51_ID.epub`).
+
+---
+
 ## Fitur Utama
 
 - **Terjemahan Langsung dari Raw Korea (`korean`)**: Repositori sumber ternyata menyimpan **1.277 bab teks Korea asli** (UTF-8) selain versi MTL Inggris. Menerjemahkan langsung **Korea → Indonesia** menghindari kerusakan *double translation* (salah gender tokoh, idiom Korea yang hancur, atau judul salah seperti *"Infinite Iran"*). Sumber Inggris `faqwiki` juga tetap didukung jika diinginkan.

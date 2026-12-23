@@ -55,6 +55,8 @@ class Settings:
     model: str
     source_mode: str
     temperature: float
+    max_tokens: int
+    reasoning_effort: str
     max_chars_per_chunk: int
     delay_seconds: float
     max_retries: int
@@ -81,6 +83,8 @@ class Settings:
             model=model,
             source_mode=source_mode,
             temperature=float(os.getenv("TRANSLATOR_TEMPERATURE") or "0.35"),
+            max_tokens=int(os.getenv("TRANSLATOR_MAX_TOKENS") or "8192"),
+            reasoning_effort=(os.getenv("TRANSLATOR_REASONING_EFFORT") or "").strip().lower(),
             max_chars_per_chunk=int(os.getenv("TRANSLATOR_MAX_CHARS_PER_CHUNK") or "7500"),
             delay_seconds=float(os.getenv("TRANSLATOR_DELAY_SECONDS") or "1.0"),
             max_retries=int(os.getenv("TRANSLATOR_MAX_RETRIES") or "4"),

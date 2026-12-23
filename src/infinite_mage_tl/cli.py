@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import sys
 import time
 from pathlib import Path
@@ -76,6 +77,13 @@ def cmd_status(args: argparse.Namespace) -> int:
 def cmd_estimate(args: argparse.Namespace) -> int:
     settings = Settings.from_env(source_override=args.source)
     catalog = NovelCatalog(settings.source_mode)
+    if args.volume and not args.chapters and args.build_epub:
+        from .catalog import parse_number_spec
+
+        vol_nums = parse_number_spec(args.volume)
+        if len(vol_nums) > 1:
+            return _translate_volumes_sequentially(args, settings, catalog, glossary, vol_nums)
+
     chapters = catalog.resolve_chapters(args.chapters, args.volume)
     if not chapters:
         print("Pilih target dengan --volume (mis. 1) atau --chapters (mis. 1-25).")
@@ -118,14 +126,22 @@ def cmd_translate(args: argparse.Namespace) -> int:
     )
     catalog = NovelCatalog(settings.source_mode)
     glossary = Glossary()
+    if args.volume and not args.chapters and args.build_epub:
+        from .catalog import parse_number_spec
+
+        vol_nums = parse_number_spec(args.volume)
+        if len(vol_nums) > 1:
+            return _translate_volumes_sequentially(args, settings, catalog, glossary, vol_nums)
+
     chapters = catalog.resolve_chapters(args.chapters, args.volume)
     if not chapters:
         print("Pilih target dengan --volume (mis. --volume 1) atau --chapters (mis. --chapters 1-5).")
         return 1
 
+    workers = max(1, int(args.workers or 1))
     print(
         f"Memulai terjemahan | Provider: {settings.provider} ({settings.model}) | "
-        f"Sumber: {settings.source_mode} | Target: {len(chapters)} bab"
+        f"Sumber: {settings.source_mode} | Target: {len(chapters)} bab | Workers: {workers}"
     )
     try:
         translator = ChapterTranslator(settings, catalog, glossary)
@@ -135,47 +151,87 @@ def cmd_translate(args: argparse.Namespace) -> int:
 
     done_now = 0
     skipped = 0
+    failed = 0
     total_in = 0
     total_out = 0
 
-    for idx, cnum in enumerate(chapters, start=1):
+    pending: list[int] = []
+    for cnum in chapters:
         if not args.force and load_translated_chapter(cnum) is not None:
             skipped += 1
-            print(f"[{idx}/{len(chapters)}] Bab {cnum:04d} — dilewati (sudah ada; pakai --force untuk ulang)")
-            continue
+        else:
+            pending.append(cnum)
 
-        t0 = time.time()
-        print(f"[{idx}/{len(chapters)}] Menerjemahkan Bab {cnum:04d}...", end=" ", flush=True)
-        try:
-            result = translator.translate_chapter(cnum)
-        except ProviderError as exc:
-            print(f"GAGAL!\n  Detail: {exc}")
-            print("  Progress bab sebelumnya sudah tersimpan aman. Jalankan perintah yang sama untuk melanjutkan.")
-            return 1
+    if skipped:
+        print(f"Melewati {skipped} bab yang sudah selesai (pakai --force untuk menerjemahkan ulang).")
 
-        jpath, tpath = save_translated_chapter(result)
-        dt = time.time() - t0
-        done_now += 1
-        total_in += result.input_tokens
-        total_out += result.output_tokens
+    if workers == 1:
+        for idx, cnum in enumerate(pending, start=1):
+            t0 = time.time()
+            print(f"[{idx}/{len(pending)}] Menerjemahkan Bab {cnum:04d}...", end=" ", flush=True)
+            try:
+                result = translator.translate_chapter(cnum)
+            except ProviderError as exc:
+                print(f"GAGAL!\n  Detail: {exc}")
+                print("  Progress bab sebelumnya sudah tersimpan aman. Jalankan perintah yang sama untuk melanjutkan.")
+                return 1
 
-        warnings = glossary.check_consistency("\n".join(result.paragraphs))
-        warn_note = f" | {len(warnings)} catatan glosarium" if warnings else ""
-        print(
-            f"OK ({dt:.1f}s, {len(result.paragraphs)} paragraf, "
-            f"{result.input_tokens}+{result.output_tokens} tok) -> '{result.title_id}'{warn_note}"
-        )
-        for w in warnings[:3]:
-            print(f"    ! {w}")
+            save_translated_chapter(result)
+            dt = time.time() - t0
+            done_now += 1
+            total_in += result.input_tokens
+            total_out += result.output_tokens
 
-        if idx < len(chapters) and settings.delay_seconds > 0:
-            time.sleep(settings.delay_seconds)
+            warnings = glossary.check_consistency("\n".join(result.paragraphs))
+            warn_note = f" | {len(warnings)} catatan glosarium" if warnings else ""
+            print(
+                f"OK ({dt:.1f}s, {len(result.paragraphs)} paragraf, "
+                f"{result.input_tokens}+{result.output_tokens} tok) -> '{result.title_id}'{warn_note}"
+            )
+            for w in warnings[:3]:
+                print(f"    ! {w}")
+
+            if idx < len(pending) and settings.delay_seconds > 0:
+                time.sleep(settings.delay_seconds)
+    else:
+        def _run_one(cnum: int):
+            t0 = time.time()
+            res = translator.translate_chapter(cnum)
+            save_translated_chapter(res)
+            return cnum, res, time.time() - t0
+
+        completed = 0
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            future_map = {pool.submit(_run_one, c): c for c in pending}
+            for fut in as_completed(future_map):
+                cnum = future_map[fut]
+                completed += 1
+                try:
+                    _, result, dt = fut.result()
+                except ProviderError as exc:
+                    failed += 1
+                    print(f"[{completed}/{len(pending)}] Bab {cnum:04d} GAGAL: {exc}")
+                    continue
+
+                done_now += 1
+                total_in += result.input_tokens
+                total_out += result.output_tokens
+                warnings = glossary.check_consistency("\n".join(result.paragraphs))
+                warn_note = f" | {len(warnings)} catatan glosarium" if warnings else ""
+                print(
+                    f"[{completed}/{len(pending)}] Bab {cnum:04d} OK ({dt:.1f}s, "
+                    f"{len(result.paragraphs)} paragraf, {result.input_tokens}+{result.output_tokens} tok) "
+                    f"-> '{result.title_id}'{warn_note}"
+                )
 
     print(
-        f"\nSelesai! Baru diterjemahkan: {done_now} bab | Dilewati: {skipped} bab | "
+        f"\nSelesai! Baru diterjemahkan: {done_now} bab | Dilewati: {skipped} bab | Gagal: {failed} bab | "
         f"Total token: {total_in:,} in + {total_out:,} out"
     )
     print(f"File hasil tersimpan di: {CHAPTERS_OUT_DIR}")
+    if failed:
+        print("Ada bab yang gagal; jalankan ulang perintah yang sama untuk otomatis melanjutkan bab yang belum selesai.")
+        return 1
 
     if args.build_epub and args.volume:
         print("\nMembangun EPUB otomatis...")
@@ -190,6 +246,48 @@ def cmd_translate(args: argparse.Namespace) -> int:
         )
         return cmd_epub(epub_args)
     return 0
+
+
+def _translate_volumes_sequentially(
+    args: argparse.Namespace,
+    settings: Settings,
+    catalog: NovelCatalog,
+    glossary: Glossary,
+    vol_nums: list[int],
+) -> int:
+    """Translate multiple volumes one by one, building each Kindle EPUB immediately upon completion."""
+    failed_vols: list[int] = []
+    t_all = time.time()
+    for v_idx, vnum in enumerate(vol_nums, start=1):
+        vol = catalog.get_volume(vnum)
+        print(
+            f"\n==================== VOLUME {vnum:02d} ({v_idx}/{len(vol_nums)}) | "
+            f"Bab {vol.start_chapter}–{vol.end_chapter} ({vol.chapter_count} bab) ===================="
+        )
+        sub_args = argparse.Namespace(
+            volume=str(vnum),
+            chapters=None,
+            provider=args.provider,
+            model=args.model,
+            source=settings.source_mode,
+            force=args.force,
+            workers=args.workers,
+            build_epub=True,
+        )
+        rc = cmd_translate(sub_args)
+        if rc != 0:
+            # One automatic recovery pass for any transient chapter error in this volume
+            print(f"Mencoba ulang bab yang gagal di Volume {vnum:02d}...")
+            sub_args.force = False
+            rc = cmd_translate(sub_args)
+        if rc != 0:
+            failed_vols.append(vnum)
+
+    elapsed_min = (time.time() - t_all) / 60.0
+    print(f"\n==================== RINGKASAN BATCH ({elapsed_min:.1f} menit) ====================")
+    print(f"Total volume diproses : {len(vol_nums)}")
+    print(f"Volume gagal          : {failed_vols if failed_vols else 'Tidak ada (100% sukses!)'}")
+    return 0 if not failed_vols else 1
 
 
 def cmd_epub(args: argparse.Namespace) -> int:
@@ -285,6 +383,13 @@ def cmd_check(args: argparse.Namespace) -> int:
     settings = Settings.from_env(source_override=args.source)
     catalog = NovelCatalog(settings.source_mode)
     glossary = Glossary()
+    if args.volume and not args.chapters and args.build_epub:
+        from .catalog import parse_number_spec
+
+        vol_nums = parse_number_spec(args.volume)
+        if len(vol_nums) > 1:
+            return _translate_volumes_sequentially(args, settings, catalog, glossary, vol_nums)
+
     chapters = catalog.resolve_chapters(args.chapters, args.volume)
     if not chapters:
         if CHAPTERS_OUT_DIR.exists():
@@ -343,6 +448,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_tr.add_argument("--model", help="Nama model override, mis. gemini-2.5-flash atau deepseek-chat")
     p_tr.add_argument("--source", choices=["korean", "faqwiki", "english_mtl"], default=None)
     p_tr.add_argument("--force", action="store_true", help="Terjemahkan ulang walau hasil sudah ada")
+    p_tr.add_argument("--workers", type=int, default=1, help="Jumlah worker paralel (mis. 4 untuk terjemahan cepat per volume)")
     p_tr.add_argument("--build-epub", action="store_true", help="Otomatis buat EPUB setelah selesai (untuk --volume)")
     p_tr.set_defaults(func=cmd_translate)
 
